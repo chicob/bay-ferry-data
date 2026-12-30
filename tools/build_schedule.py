@@ -47,7 +47,9 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = REPO_ROOT / "FerryCore/Sources/FerryCore/Resources/schedule.json"
-API_BASE = "http://api.511.org/transit"
+# HTTPS, although 511's documentation shows http: the token is part of the URL, so over
+# plain HTTP anyone on the network path could read it.
+API_BASE = "https://api.511.org/transit"
 OPERATOR_NAME_HINT = "bay ferry"
 PAIR_SEPARATOR = ">"
 # OAS is the Oakland Alameda Water Shuttle: a short estuary hop, not a bay crossing.

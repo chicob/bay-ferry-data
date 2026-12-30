@@ -19,6 +19,18 @@ import build_schedule  # noqa: E402
 CACHE_SECONDS = 180
 AGENCY = "SB"
 
+# The last good answer, kept while this instance stays warm. Together with the query-string
+# rule below it stops a caller from making the function ask 511 more often than the cache
+# period, which would otherwise let anyone exhaust the token's hourly quota.
+_last = {"at": 0.0, "body": None}
+
+
+def cached_document():
+    now = time.time()
+    if _last["body"] is None or now - _last["at"] >= CACHE_SECONDS:
+        _last["body"], _last["at"] = build_document(), now
+    return _last["body"]
+
 
 def build_document():
     token = os.environ.get("FIVE11_API_KEY", "").strip()
@@ -38,19 +50,30 @@ def build_document():
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        # Vercel's cache is keyed by the whole URL, so a query string would be a way round
+        # it. The one address this serves has none; anything else is refused before 511 is asked.
+        if self.path.split("#")[0] != "/api/alerts":
+            return self.reply(404, '{"error":"not found"}\n', "public, max-age=0, s-maxage=3600")
         try:
-            body, status = build_document().encode("utf-8"), 200
+            body, status = cached_document(), 200
             cache = f"public, max-age=0, s-maxage={CACHE_SECONDS}, stale-while-revalidate=120"
         except (RuntimeError, build_alerts.FeedError) as error:
             # Not cached, so the next request tries 511 again. Readers keep their last good copy.
-            body, status, cache = ('{"error":"%s"}\n' % str(error).replace('"', "'")[:200]).encode("utf-8"), 502, "no-store"
+            body, status, cache = '{"error":"%s"}\n' % str(error).replace('"', "'")[:200], 502, "no-store"
+        self.reply(status, body, cache)
+
+    do_HEAD = do_GET
+
+    def reply(self, status, text, cache):
+        body = text.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", cache)
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def log_message(self, *arguments):
         pass  # request lines add nothing, and silence cannot leak anything
