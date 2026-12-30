@@ -1,0 +1,634 @@
+{
+  "Header": {
+    "GtfsRealtimeVersion": "1.0",
+    "incrementality": 0,
+    "Timestamp": 1798593000
+  },
+  "Entities": [
+    {
+      "Id": "SB_route-cancel",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1798587000,
+            "End": 1798605000
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "RouteId": "SSF",
+            "Trip": null
+          }
+        ],
+        "cause": 2,
+        "effect": 2,
+        "Url": null,
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "  4:35pm Alameda Main St trip to South SF is canceled. ",
+              "Language": "en"
+            }
+          ]
+        },
+        "DescriptionText": {
+          "Translations": [
+            {
+              "Text": "*",
+              "Language": "en"
+            }
+          ]
+        },
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_system-weather",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1798503000,
+            "End": 1798613000
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "Trip": null
+          }
+        ],
+        "cause": 2,
+        "effect": 7,
+        "Url": {
+          "Translations": [
+            {
+              "Text": "https://example.org/weather",
+              "Language": "en"
+            }
+          ]
+        },
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "Weather-related service disruptions may occur this afternoon.",
+              "Language": "en"
+            }
+          ]
+        },
+        "DescriptionText": {
+          "Translations": [
+            {
+              "Text": "Expect heavy rain and rough conditions. Use handrails when moving around the vessel.  ",
+              "Language": "en"
+            }
+          ]
+        },
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_expired",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1798493000,
+            "End": 1798543000
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "RouteId": "VJO",
+            "Trip": null
+          }
+        ],
+        "cause": 2,
+        "effect": 3,
+        "Url": null,
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "Yesterday's 7:00am Vallejo departure was delayed.",
+              "Language": "en"
+            }
+          ]
+        },
+        "DescriptionText": {
+          "Translations": [
+            {
+              "Text": "Fog.",
+              "Language": "en"
+            }
+          ]
+        },
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_future",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1798793000,
+            "End": 1798883000
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "RouteId": "OA",
+            "Trip": null
+          }
+        ],
+        "cause": 2,
+        "effect": 1,
+        "Url": null,
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "No ferry service on New Year's Day.",
+              "Language": "en"
+            }
+          ]
+        },
+        "DescriptionText": {
+          "Translations": [
+            {
+              "Text": "Ferries run a normal weekday schedule on New Year's Eve.",
+              "Language": "en"
+            }
+          ]
+        },
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_multi-period-current",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1798673000,
+            "End": 1798683000
+          },
+          {
+            "Start": 1798503000,
+            "End": 1798513000
+          },
+          {
+            "Start": 1798590000,
+            "End": 1798597000
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "RouteId": "VJO",
+            "Trip": null
+          },
+          {
+            "AgencyId": "SB",
+            "RouteId": "OA",
+            "Trip": null
+          },
+          {
+            "AgencyId": "SB",
+            "RouteId": "VJO",
+            "Trip": null
+          },
+          {
+            "AgencyId": "SB",
+            "RouteId": " RCH ",
+            "Trip": null
+          }
+        ],
+        "cause": 2,
+        "effect": 6,
+        "Url": null,
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "Gate change at Downtown S.F. on weekday evenings.",
+              "Language": "en"
+            }
+          ]
+        },
+        "DescriptionText": {
+          "Translations": [
+            {
+              "Text": "Board at Gate F instead of Gate E.",
+              "Language": "en"
+            }
+          ]
+        },
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_multi-period-upcoming",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1798763000,
+            "End": 1798773000
+          },
+          {
+            "Start": 1798503000,
+            "End": 1798513000
+          },
+          {
+            "Start": 1798663000,
+            "End": 1798673000
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "RouteId": "HB",
+            "Trip": null
+          },
+          {
+            "AgencyId": "SB",
+            "Trip": null
+          }
+        ],
+        "cause": 2,
+        "effect": 2,
+        "Url": null,
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "Reduced weekend service for vessel maintenance.",
+              "Language": "en"
+            }
+          ]
+        },
+        "DescriptionText": null,
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_missing-fields",
+      "Alert": {
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "RouteId": "SEA",
+            "Trip": null
+          }
+        ],
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "Acceso peatonal restringido en la terminal.",
+              "Language": "es"
+            },
+            {
+              "Text": "Pedestrian access restricted at the terminal.",
+              "Language": "en"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Id": "SB_excluded-only",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1798588000,
+            "End": 1798598000
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "RouteId": "OAS",
+            "Trip": null
+          }
+        ],
+        "cause": 2,
+        "effect": 7,
+        "Url": null,
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "Flooding may affect the Oakland Alameda Water Shuttle.",
+              "Language": "en"
+            }
+          ]
+        },
+        "DescriptionText": {
+          "Translations": [
+            {
+              "Text": "Use caution.",
+              "Language": "en"
+            }
+          ]
+        },
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_excluded-and-shown",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1798589000,
+            "End": 0
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "RouteId": "OAS",
+            "Trip": null
+          },
+          {
+            "AgencyId": "SB",
+            "RouteId": "OA",
+            "Trip": null
+          }
+        ],
+        "cause": 2,
+        "effect": 7,
+        "Url": null,
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "Oakland terminal ramp is slippery.",
+              "Language": "en"
+            }
+          ]
+        },
+        "DescriptionText": {
+          "Translations": [
+            {
+              "Text": "...",
+              "Language": "en"
+            }
+          ]
+        },
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_open-ended",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1797629940
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "RouteId": "RCH",
+            "Trip": null
+          }
+        ],
+        "cause": 2,
+        "Url": null,
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "Bike racks are limited on the Richmond route.",
+              "Language": "en"
+            }
+          ]
+        },
+        "DescriptionText": {
+          "Translations": [
+            {
+              "Text": "",
+              "Language": "en"
+            }
+          ]
+        },
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_no-header",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1798592900,
+            "End": 1798593100
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "Trip": null
+          }
+        ],
+        "cause": 2,
+        "effect": 7,
+        "Url": null,
+        "HeaderText": null,
+        "DescriptionText": {
+          "Translations": [
+            {
+              "Text": "A description without a header.",
+              "Language": "en"
+            }
+          ]
+        },
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_blank-header",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1798592900,
+            "End": 1798593100
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "Trip": null
+          }
+        ],
+        "cause": 2,
+        "effect": 7,
+        "Url": null,
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "   ",
+              "Language": "en"
+            }
+          ]
+        },
+        "DescriptionText": {
+          "Translations": [
+            {
+              "Text": "Another description without a header.",
+              "Language": "en"
+            }
+          ]
+        },
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_stop-only",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1798591000,
+            "End": 1798595000
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "StopId": "72013",
+            "Trip": null
+          }
+        ],
+        "cause": 2,
+        "effect": 11,
+        "Url": null,
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "Elevator out of service at Harbor Bay terminal.",
+              "Language": "en"
+            }
+          ]
+        },
+        "DescriptionText": {
+          "Translations": [
+            {
+              "Text": "Staff can assist.",
+              "Language": "en"
+            }
+          ]
+        },
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_spanish-only",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 1798592000,
+            "End": 1798594000
+          }
+        ],
+        "InformedEntities": [
+          {
+            "AgencyId": "SB",
+            "Trip": {
+              "TripId": "t-123",
+              "RouteId": "SFSP"
+            }
+          }
+        ],
+        "cause": 2,
+        "effect": 5,
+        "Url": null,
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "Servicio adicional para el partido.",
+              "Language": "es"
+            }
+          ]
+        },
+        "DescriptionText": null,
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_unknown-effect",
+      "TripUpdate": null,
+      "Vehicle": null,
+      "Alert": {
+        "ActivePeriods": [
+          {
+            "Start": 0,
+            "End": 1798643000
+          }
+        ],
+        "InformedEntities": [],
+        "cause": 2,
+        "effect": 99,
+        "Url": null,
+        "HeaderText": {
+          "Translations": [
+            {
+              "Text": "Schedule survey is open.",
+              "Language": "en"
+            }
+          ]
+        },
+        "DescriptionText": {
+          "Translations": [
+            {
+              "Text": "Tell us what you think.",
+              "Language": "en"
+            }
+          ]
+        },
+        "TtsHeaderText": null,
+        "TtsDescriptionText": null
+      }
+    },
+    {
+      "Id": "SB_trip-update",
+      "TripUpdate": {
+        "Trip": {
+          "TripId": "t-9"
+        }
+      },
+      "Vehicle": null,
+      "Alert": null
+    }
+  ]
+}

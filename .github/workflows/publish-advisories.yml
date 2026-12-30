@@ -1,0 +1,56 @@
+# Publishes SF Bay Ferry service advisories as a small JSON file.
+#
+# Every few minutes this fetches the operator's GTFS-Realtime service alerts from
+# 511 SF Bay open data, trims them with tools/build_alerts.py, and replaces the
+# `data` branch with a single commit holding alerts.json. Readers fetch:
+#   https://raw.githubusercontent.com/<owner>/<repo>/data/alerts.json
+#
+# One-time setup: add the 511 token as the repository secret FIVE11_API_KEY
+# (Settings > Secrets and variables > Actions). Without it the job skips.
+#
+# Caveats: GitHub may run scheduled workflows late, and disables them after 60
+# days without repository activity (re-enable from the Actions tab).
+name: Publish advisories
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-advisories
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build alerts.json
+        env:
+          FIVE11_API_KEY: ${{ secrets.FIVE11_API_KEY }}
+        run: |
+          if [ -z "$FIVE11_API_KEY" ]; then
+            echo "::notice::FIVE11_API_KEY is not set; nothing published."
+            echo "SKIP_PUBLISH=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          python3 tools/build_alerts.py --out out/alerts.json
+
+      - name: Replace the data branch
+        if: env.SKIP_PUBLISH != '1'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          git init -q -b data
+          git add alerts.json
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Advisories $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
