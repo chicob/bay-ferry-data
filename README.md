@@ -11,11 +11,11 @@ Service advisories for San Francisco Bay Ferry, republished as one small JSON fi
 ```json
 {"version": 1, "generated": 1798592337,
  "alerts": [{"id": "...", "header": "...", "description": "... or null",
-             "routes": ["OA"], "start": 1798586506, "end": 1798605000,
+             "routes": ["OA"], "stops": ["7209"], "start": 1798586506, "end": 1798605000,
              "effect": "REDUCED_SERVICE"}]}
 ```
 
-Times are Unix seconds. `routes` holds GTFS route ids; an empty list means the whole system. `effect` is a GTFS-Realtime effect name or null. Treat a file whose `generated` time is hours old as stale.
+Times are Unix seconds. `routes` holds GTFS route ids and `stops` the stop ids the operator named (a terminal or one of its gates); an advisory with neither is for the whole system. `effect` is a GTFS-Realtime effect name or null. Treat a file whose `generated` time is hours old as stale.
 
 ## How it is made
 

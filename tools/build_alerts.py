@@ -17,10 +17,12 @@ Output shape (times are Unix seconds; see FerryCore/Sources/FerryCore/Advisory.s
 
     {"version": 1, "generated": 1798592337,
      "alerts": [{"id": "...", "header": "...", "description": "... or null",
-                 "routes": ["OA"], "start": 1798586506, "end": null,
+                 "routes": ["OA"], "stops": ["7209"], "start": 1798586506, "end": null,
                  "effect": "NO_SERVICE"}]}
 
-`routes` is empty for a system-wide advisory. Alerts whose active periods have
+`routes` is empty for a system-wide advisory. `stops` lists any stop ids the
+operator named (a terminal, or one of its gates); an advisory with stops but
+no routes is about those terminals, not the whole system. Alerts whose active periods have
 all ended are left out, as are alerts that are only about excluded routes.
 On any fetch or parse failure the script exits non-zero and leaves the
 existing output file untouched. Python standard library only.
@@ -162,7 +164,7 @@ def informed_routes(entities):
     An entity with no route, stop or trip is the whole agency. An entity that
     names only a stop or a trip without a route cannot be tied to a route.
     """
-    routes, system_wide, unroutable = set(), False, False
+    routes, stops, system_wide, unroutable = set(), set(), False, False
     for entity in as_list(entities):
         if not isinstance(entity, dict):
             continue
@@ -170,13 +172,15 @@ def informed_routes(entities):
         route = text_id(get(entity, "RouteId")) or text_id(get(trip, "RouteId"))
         stop = text_id(get(entity, "StopId"))
         has_trip = bool(text_id(get(trip, "TripId")))
+        if stop:
+            stops.add(stop)
         if route:
             routes.add(route)
         elif stop or has_trip:
             unroutable = True
         else:
             system_wide = True
-    return routes, system_wide, unroutable
+    return routes, stops, system_wide, unroutable
 
 
 def transform(raw, now, exclude_routes=()):
@@ -201,7 +205,7 @@ def transform(raw, now, exclude_routes=()):
         keep, start, end = choose_period(get(alert, "ActivePeriods"), now)
         if not keep:
             continue
-        routes, system_wide, unroutable = informed_routes(get(alert, "InformedEntities"))
+        routes, stops, system_wide, unroutable = informed_routes(get(alert, "InformedEntities"))
         if system_wide or not routes:
             # Agency-wide, or only stops/trips we cannot map to a route: showing
             # a terminal notice to everyone is safer than hiding it.
@@ -228,6 +232,7 @@ def transform(raw, now, exclude_routes=()):
             "header": header,
             "description": description,
             "routes": listed,
+            "stops": sorted(stops),
             "start": start,
             "end": end,
             "effect": effect_name(get(alert, "Effect")),

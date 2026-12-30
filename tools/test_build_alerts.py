@@ -53,6 +53,11 @@ EXPECTED_ALERTS = [
      "start": 1798793000, "end": 1798883000, "effect": "NO_SERVICE"},
 ]
 
+# Stop ids the operator named, per alert. Most fixture alerts name none.
+EXPECTED_STOPS = {"SB_stop-only": ["72013"]}
+for _alert in EXPECTED_ALERTS:
+    _alert["stops"] = EXPECTED_STOPS.get(_alert["id"], [])
+
 
 def run(*arguments):
     """Run the CLI quietly; returns what it printed."""
@@ -99,7 +104,7 @@ class FixtureTests(unittest.TestCase):
         document = json.loads(self.out.read_text())
         self.assertEqual(list(document), ["version", "generated", "alerts"])
         for item in document["alerts"]:
-            self.assertEqual(list(item), ["id", "header", "description", "routes", "start", "end", "effect"])
+            self.assertEqual(list(item), ["id", "header", "description", "routes", "stops", "start", "end", "effect"])
 
     def test_output_is_identical_apart_from_generated(self):
         run("--input", str(FIXTURE), "--now", str(NOW), "--out", str(self.out))
@@ -196,6 +201,13 @@ class TransformTests(unittest.TestCase):
         item = only(alert(periods=periods), now=NOW + 60)
         self.assertEqual((item["start"], item["end"]), (NOW + 100, NOW + 200))
         self.assertIsNone(only(alert(periods=periods), now=NOW + 201))
+
+    def test_stops(self):
+        # Stops are listed whether or not a route is named; gates and terminals alike.
+        self.assertEqual(only(alert(informed=[{"StopId": "7206"}, {"StopId": "72011"}, {"StopId": "7206"}]))["stops"],
+                         ["72011", "7206"])
+        self.assertEqual(only(alert(informed=[{"RouteId": "OA", "StopId": "7209"}]))["stops"], ["7209"])
+        self.assertEqual(only(alert(informed=[{"AgencyId": "SB"}]))["stops"], [])
 
     def test_routes(self):
         agency = {"AgencyId": "SB", "Trip": None}
