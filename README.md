@@ -6,7 +6,8 @@ Service advisories for San Francisco Bay Ferry, republished as one small JSON fi
 
 ## The file
 
-<https://raw.githubusercontent.com/chicob/bay-ferry-data/data/alerts.json>
+- <https://bay-ferry-data.vercel.app/api/alerts>: fetched from 511 on demand and cached for three minutes.
+- <https://raw.githubusercontent.com/chicob/bay-ferry-data/data/alerts.json>: the same document, written by a scheduled GitHub workflow. A fallback; GitHub may run the schedule late or not at all.
 
 ```json
 {"version": 1, "generated": 1798592337,
@@ -20,7 +21,9 @@ Times are Unix seconds. `routes` holds GTFS route ids and `stops` the stop ids t
 
 ## How it is made
 
-A scheduled GitHub Actions workflow runs `tools/build_alerts.py` every five minutes and replaces the `data` branch with a single commit. The 511 token is a repository secret and never appears in the output.
+`tools/build_alerts.py` turns the two 511 feeds into the document. `api/alerts.py` wraps it as a Vercel function; the 511 token is the Vercel environment variable `FIVE11_API_KEY` and never appears in a response. `.github/workflows/publish-advisories.yml` runs the same script on a schedule and replaces the `data` branch with a single commit, using the repository secret of the same name.
+
+Deploy the function with `vercel deploy --prod`.
 
 ```sh
 python3 tools/build_alerts.py --input tools/fixtures/alerts-raw.json --now 1798593000 --out /tmp/alerts.json
