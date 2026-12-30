@@ -23,7 +23,8 @@ day, as in GTFS, so they can exceed 1440):
       "validFrom": "2026-12-01", "validTo": "2027-03-31",
       "terminals": [{"id": "...", "name": "...", "lat": 0.0, "lon": 0.0}],
       "routes": {"A>B": ["GTFS route id"]},
-      "dayTypes": [{"A>B": [[departure, arrival], [departure, arrival, "gate"]]}],
+      "trips": ["GTFS trip id", ...],
+      "dayTypes": [{"A>B": [[departure, arrival, "gate" or null, index into trips]]}],
       "dates": {"2026-12-29": 0}
     }
 
@@ -226,7 +227,7 @@ def build(feed, source_label, exclude_routes=()):
                 if route_id:
                     pair_routes[a + PAIR_SEPARATOR + b].add(route_id)
                 by_service[service_id][a + PAIR_SEPARATOR + b].add(
-                    (departure, arrival, gate(origin["stop_id"]))
+                    (departure, arrival, gate(origin["stop_id"]), trip_id)
                 )
 
     # Group dates by the set of services running that day: one "day type" each.
@@ -235,6 +236,10 @@ def build(feed, source_label, exclude_routes=()):
         if service_id in by_service:
             for day in days:
                 services_by_date[day].add(service_id)
+
+    # Trip ids are long and repeat across terminal pairs, so entries point into one table.
+    trip_ids = sorted({entry[3] for pairs in by_service.values() for entries in pairs.values() for entry in entries})
+    trip_index = {trip_id: index for index, trip_id in enumerate(trip_ids)}
 
     day_types, day_type_index, dates = [], {}, {}
     for day in sorted(services_by_date):
@@ -246,7 +251,7 @@ def build(feed, source_label, exclude_routes=()):
                     pairs[pair] |= entries
             day_type_index[key] = len(day_types)
             day_types.append({
-                pair: [[d, a, g] if g else [d, a] for d, a, g in sorted(pairs[pair])]
+                pair: [[d, a, g or None, trip_index[t]] for d, a, g, t in sorted(pairs[pair])]
                 for pair in sorted(pairs)
             })
         dates[day.isoformat()] = day_type_index[key]
@@ -281,6 +286,7 @@ def build(feed, source_label, exclude_routes=()):
         "validTo": valid_to.isoformat(),
         "terminals": terminals,
         "routes": {pair: sorted(ids) for pair, ids in sorted(pair_routes.items())},
+        "trips": trip_ids,
         "dayTypes": day_types,
         "dates": dates,
     }

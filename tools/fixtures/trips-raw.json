@@ -1,0 +1,116 @@
+{
+ "Header": {
+  "GtfsRealtimeVersion": "1.0",
+  "incrementality": 0,
+  "Timestamp": 1798601048
+ },
+ "Entities": [
+  {
+   "Id": "t1",
+   "TripUpdate": {
+    "Trip": {
+     "TripId": "20261102_20270228_oa_pm2_oa_11",
+     "RouteId": "OA",
+     "DirectionId": 1,
+     "StartTime": "19:35:00",
+     "StartDate": "20261229",
+     "schedule_relationship": 3
+    },
+    "Vehicle": null,
+    "StopTimeUpdates": [],
+    "Timestamp": 1798601048
+   },
+   "Vehicle": null,
+   "Alert": null
+  },
+  {
+   "Id": "t2",
+   "TripUpdate": {
+    "Trip": {
+     "TripId": "20261102_20270228_oa_pm2_oa_10",
+     "RouteId": "OA",
+     "DirectionId": 0,
+     "StartTime": "19:05:00",
+     "StartDate": "20261229",
+     "schedule_relationship": 3
+    },
+    "Vehicle": null,
+    "StopTimeUpdates": []
+   },
+   "Vehicle": null,
+   "Alert": null
+  },
+  {
+   "Id": "t2-duplicate",
+   "TripUpdate": {
+    "Trip": {
+     "TripId": "20261102_20270228_oa_pm2_oa_10",
+     "RouteId": "OA",
+     "StartDate": "20261229",
+     "schedule_relationship": 3
+    }
+   }
+  },
+  {
+   "Id": "running",
+   "TripUpdate": {
+    "Trip": {
+     "TripId": "20261102_20270228_hb_pm1_hb_3",
+     "RouteId": "HB",
+     "StartDate": "20261229",
+     "schedule_relationship": 0
+    },
+    "StopTimeUpdates": [
+     {
+      "StopSequence": 2,
+      "StopId": "7206",
+      "Arrival": {
+       "Time": 1798593087
+      },
+      "schedule_relationship": 0
+     }
+    ]
+   }
+  },
+  {
+   "Id": "shuttle",
+   "TripUpdate": {
+    "Trip": {
+     "TripId": "20261102_20270228_oas_twt_oas_9",
+     "RouteId": "OAS",
+     "StartDate": "20261229",
+     "schedule_relationship": 3
+    }
+   }
+  },
+  {
+   "Id": "no-date",
+   "TripUpdate": {
+    "Trip": {
+     "TripId": "x",
+     "RouteId": "OA",
+     "schedule_relationship": 3
+    }
+   }
+  },
+  {
+   "Id": "named",
+   "TripUpdate": {
+    "Trip": {
+     "TripId": "20261102_20270228_vjo_pm3_vjo_7",
+     "RouteId": "VJO",
+     "StartDate": "20261230",
+     "ScheduleRelationship": "CANCELED"
+    }
+   }
+  },
+  {
+   "Id": "an-alert",
+   "TripUpdate": null,
+   "Alert": {
+    "HeaderText": null
+   }
+  },
+  "not an object"
+ ]
+}

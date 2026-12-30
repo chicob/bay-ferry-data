@@ -18,7 +18,8 @@ Output shape (times are Unix seconds; see FerryCore/Sources/FerryCore/Advisory.s
     {"version": 1, "generated": 1798592337,
      "alerts": [{"id": "...", "header": "...", "description": "... or null",
                  "routes": ["OA"], "stops": ["7209"], "start": 1798586506, "end": null,
-                 "effect": "NO_SERVICE"}]}
+                 "effect": "NO_SERVICE"}],
+     "cancellations": [{"trip": "<GTFS trip id>", "date": "20261229", "route": "OA"}]}
 
 `routes` is empty for a system-wide advisory. `stops` lists any stop ids the
 operator named (a terminal, or one of its gates); an advisory with stops but
@@ -242,6 +243,39 @@ def transform(raw, now, exclude_routes=()):
     return {"version": 1, "generated": int(now), "alerts": alerts}
 
 
+CANCELED = 3  # GTFS-Realtime TripDescriptor.ScheduleRelationship
+
+
+def cancellations(raw, exclude_routes=()):
+    """Cancelled sailings from a parsed 511 trip updates response.
+
+    Each is {"trip": GTFS trip id, "date": "YYYYMMDD" service day, "route": id}.
+    The app matches trip and date against the bundled schedule, so a cancelled
+    sailing is never offered as the next ferry.
+    """
+    if not isinstance(raw, dict):
+        raise FeedError("the trip updates response is not a JSON object")
+    entities = get(raw, "Entities")
+    if entities is None and get(raw, "Header") is None:
+        raise FeedError("the trip updates response has neither 'Header' nor 'Entities'")
+    excluded, found = set(exclude_routes), set()
+    for entity in as_list(entities):
+        trip = get(get(entity, "TripUpdate"), "Trip") if isinstance(entity, dict) else None
+        if not isinstance(trip, dict):
+            continue
+        relationship = get(trip, "schedule_relationship")
+        if relationship is None:
+            relationship = get(trip, "ScheduleRelationship")
+        if relationship not in (CANCELED, "CANCELED"):
+            continue
+        trip_id, date = text_id(get(trip, "TripId")), text_id(get(trip, "StartDate"))
+        route = text_id(get(trip, "RouteId"))
+        if not trip_id or len(date) != 8 or not date.isdigit() or route in excluded:
+            continue
+        found.add((date, trip_id, route))
+    return [{"trip": trip, "date": date, "route": route} for date, trip, route in sorted(found)]
+
+
 def parse_raw(data, secret=None):
     """Parsed JSON from raw response bytes (which may start with a UTF-8 BOM)."""
     try:
@@ -295,6 +329,9 @@ def truncate(text, width=SUMMARY_WIDTH):
 def summarise(document):
     alerts = document["alerts"]
     print(f"{len(alerts)} advisor{'y' if len(alerts) == 1 else 'ies'} (generated {document['generated']})")
+    cancelled = document.get("cancellations", [])
+    print(f"{len(cancelled)} cancelled sailing{'' if len(cancelled) == 1 else 's'}"
+          + (": " + ", ".join(f"{c['route']} {c['trip'].rsplit('_', 3)[-3] if c['trip'].count('_') >= 3 else c['trip']}" for c in cancelled[:8]) if cancelled else ""))
     for alert in alerts:
         where = ",".join(alert["routes"]) or "all"
         print(f"  [{where}] {alert['effect'] or '-'}: {truncate(alert['header'])}")
@@ -303,6 +340,8 @@ def summarise(document):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--input", help="saved raw 511 service alerts JSON; skips the fetch")
+    parser.add_argument("--trips-input", help="saved raw 511 trip updates JSON, used with --input; "
+                                              "without it --input produces no cancellations")
     parser.add_argument("--agency", default=DEFAULT_AGENCY, help="511 agency id (default: %(default)s)")
     parser.add_argument("--exclude-routes", default=DEFAULT_EXCLUDED_ROUTES,
                         help="comma-separated GTFS route ids; alerts only about these are left out "
@@ -314,23 +353,31 @@ def main(argv=None):
                              "the file is rewritten either way so that `generated` advances")
     args = parser.parse_args(argv)
 
-    token = None
+    token, trips_data = None, None
     if args.input:
         try:
             data = Path(args.input).read_bytes()
+            if args.trips_input:
+                trips_data = Path(args.trips_input).read_bytes()
         except OSError as error:
-            sys.exit(f"Could not read {args.input}: {error.strerror}")
+            sys.exit(f"Could not read {error.filename}: {error.strerror}")
     else:
         token = build_schedule.read_token()
         # fetch() exits with a message that omits the URL (it contains the token).
         data = build_schedule.fetch("servicealerts", api_key=token, agency=args.agency, format="json")
+        trips_data = build_schedule.fetch("tripupdates", api_key=token, agency=args.agency, format="json")
 
     now = args.now if args.now is not None else int(time.time())
     excluded = {r.strip() for r in args.exclude_routes.split(",") if r.strip()}
     try:
         document = transform(parse_raw(data, secret=token), now, excluded)
+        # A failure here stops the run too: publishing advisories with a silently empty
+        # cancellation list would bring cancelled sailings back.
+        document["cancellations"] = (
+            cancellations(parse_raw(trips_data, secret=token), excluded) if trips_data is not None else []
+        )
     except FeedError as error:
-        sys.exit(f"Service alerts not usable: {error}. Nothing was written.")
+        sys.exit(f"511 response not usable: {error}. Nothing was written.")
 
     out = Path(args.out)
     unchanged = args.keep_if_unchanged and previous_alerts(out) == document["alerts"]

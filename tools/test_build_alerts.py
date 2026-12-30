@@ -93,7 +93,7 @@ class FixtureTests(unittest.TestCase):
     def test_cli_writes_the_exact_document(self):
         printed = run("--input", str(FIXTURE), "--now", str(NOW), "--out", str(self.out))
         text = self.out.read_text(encoding="utf-8")
-        self.assertEqual(json.loads(text), {"version": 1, "generated": NOW, "alerts": EXPECTED_ALERTS})
+        self.assertEqual(json.loads(text), {"version": 1, "generated": NOW, "alerts": EXPECTED_ALERTS, "cancellations": []})
         self.assertTrue(text.endswith("}\n"))
         self.assertNotIn(": ", text.split('"alerts"')[0])  # compact separators
         self.assertIn("11 advisories", printed)
@@ -102,7 +102,7 @@ class FixtureTests(unittest.TestCase):
     def test_key_order_matches_the_contract(self):
         run("--input", str(FIXTURE), "--now", str(NOW), "--out", str(self.out))
         document = json.loads(self.out.read_text())
-        self.assertEqual(list(document), ["version", "generated", "alerts"])
+        self.assertEqual(list(document), ["version", "generated", "alerts", "cancellations"])
         for item in document["alerts"]:
             self.assertEqual(list(item), ["id", "header", "description", "routes", "stops", "start", "end", "effect"])
 
@@ -169,7 +169,7 @@ class FixtureTests(unittest.TestCase):
         path = Path(self.folder.name) / "empty.json"
         path.write_bytes(b'\xef\xbb\xbf{"Header": {"Timestamp": 1}, "Entities": []}')
         run("--input", str(path), "--now", str(NOW), "--out", str(self.out))
-        self.assertEqual(json.loads(self.out.read_text()), {"version": 1, "generated": NOW, "alerts": []})
+        self.assertEqual(json.loads(self.out.read_text()), {"version": 1, "generated": NOW, "alerts": [], "cancellations": []})
 
 
 class TransformTests(unittest.TestCase):
@@ -201,6 +201,18 @@ class TransformTests(unittest.TestCase):
         item = only(alert(periods=periods), now=NOW + 60)
         self.assertEqual((item["start"], item["end"]), (NOW + 100, NOW + 200))
         self.assertIsNone(only(alert(periods=periods), now=NOW + 201))
+
+    def test_cancellations(self):
+        raw = json.loads((TOOLS / "fixtures" / "trips-raw.json").read_text())
+        self.assertEqual(build_alerts.cancellations(raw, {"OAS"}), [
+            {"trip": "20261102_20270228_oa_pm2_oa_10", "date": "20261229", "route": "OA"},
+            {"trip": "20261102_20270228_oa_pm2_oa_11", "date": "20261229", "route": "OA"},
+            {"trip": "20261102_20270228_vjo_pm3_vjo_7", "date": "20261230", "route": "VJO"},
+        ])
+        self.assertEqual(len(build_alerts.cancellations(raw)), 4)  # the water shuttle too
+        self.assertEqual(build_alerts.cancellations({"Header": {}, "Entities": []}), [])
+        with self.assertRaises(build_alerts.FeedError):
+            build_alerts.cancellations({"unexpected": True})
 
     def test_stops(self):
         # Stops are listed whether or not a route is named; gates and terminals alike.

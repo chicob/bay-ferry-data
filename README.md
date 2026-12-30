@@ -12,10 +12,11 @@ Service advisories for San Francisco Bay Ferry, republished as one small JSON fi
 {"version": 1, "generated": 1798592337,
  "alerts": [{"id": "...", "header": "...", "description": "... or null",
              "routes": ["OA"], "stops": ["7209"], "start": 1798586506, "end": 1798605000,
-             "effect": "REDUCED_SERVICE"}]}
+             "effect": "REDUCED_SERVICE"}],
+ "cancellations": [{"trip": "20261102_20270228_oa_pm2_oa_11", "date": "20261229", "route": "OA"}]}
 ```
 
-Times are Unix seconds. `routes` holds GTFS route ids and `stops` the stop ids the operator named (a terminal or one of its gates); an advisory with neither is for the whole system. `effect` is a GTFS-Realtime effect name or null. Treat a file whose `generated` time is hours old as stale.
+Times are Unix seconds. `routes` holds GTFS route ids and `stops` the stop ids the operator named (a terminal or one of its gates); an advisory with neither is for the whole system. `effect` is a GTFS-Realtime effect name or null. `cancellations` lists sailings the operator has marked cancelled in the GTFS-Realtime trip updates: a GTFS trip id and its service day. Treat a file whose `generated` time is hours old as stale.
 
 ## How it is made
 
